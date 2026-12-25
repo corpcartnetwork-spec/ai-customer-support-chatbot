@@ -1,0 +1,88 @@
+export default async function handler(req, res) {
+  const allowedOrigin =
+    "https://corpcartnetwork-spec.github.io";
+
+  const origin = req.headers.origin;
+
+  if (origin && origin !== allowedOrigin) {
+    return res.status(403).json({
+      error: "Origin not allowed"
+    });
+  }
+
+  res.setHeader(
+    "Access-Control-Allow-Origin",
+    allowedOrigin
+  );
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "POST, OPTIONS"
+  );
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type"
+  );
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
+  }
+
+  try {
+    const message = req.body?.message;
+
+    if (
+      typeof message !== "string" ||
+      !message.trim() ||
+      message.length > 2000
+    ) {
+      return res.status(400).json({
+        error: "Invalid message"
+      });
+    }
+
+    const response = await fetch(
+      "https://api.openai.com/v1/responses",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization":
+            `Bearer ${process.env.OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: "gpt-6.3-astra",
+          instructions:
+            "You are a helpful and professional customer support assistant. Give clear, friendly and concise answers. Do not invent company information.",
+          input: message.trim()
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("OpenAI API error:", data);
+      return res.status(502).json({
+        error: "AI service temporarily unavailable"
+      });
+    }
+
+    return res.status(200).json({
+      reply: data.output_text ||
+        "Sorry, I could not generate a response."
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Something went wrong."
+    });
+  }
+}
