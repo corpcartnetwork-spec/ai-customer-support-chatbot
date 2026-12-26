@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
   const allowedOrigin =
-    "https://corpcartnetwork-spec.github.io";
+    "https://ai-customer-support-chatbot-weld.vercel.app";
 
   const origin = req.headers.origin;
 
