@@ -167,6 +167,11 @@
 
   </div>
 
+  <script
+    src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script
+     src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
   <script>
     const conversationHistory = [];
     
@@ -216,7 +221,7 @@
             throw new Error(data.error || "API request failed");
         }
 
-        botMessage.textContent = data.reply || "No reply received.";
+        botMessage.innerHTML = DOMpurify.sanitize(marked.parse(data.reply || "No reply received."));
       
       conversationHistory.push({
         role: "assistant",
