@@ -221,7 +221,7 @@
             throw new Error(data.error || "API request failed");
         }
 
-        botMessage.textcontent = data.reply || "No reply received.";
+        botMessage.textContent = data.reply || "No reply received.";
       
       conversationHistory.push({
         role: "assistant",
