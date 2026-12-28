@@ -36,6 +36,10 @@ export default async function handler(req, res) {
   try {
     const message = req.body?.message;
 
+    const history= Array.isArray(req.body?.history)
+    ? req.body.history.slice(-20)
+      :[{ role: "User", content:message.trim() }];
+
     if (
       typeof message !== "string" ||
       !message.trim() ||
@@ -59,7 +63,7 @@ export default async function handler(req, res) {
           model: "gpt-6.3-astra",
           instructions:
             "You are a helpful and professional customer support assistant. Give clear, friendly and concise answers. Do not invent company information.",
-          input: message.trim()
+          input: history
         })
       }
     );
