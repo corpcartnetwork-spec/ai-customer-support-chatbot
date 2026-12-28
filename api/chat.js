@@ -6,15 +6,15 @@ export default async function handler(req, res) {
 
   const origin = req.headers.origin;
 
-  if (origin && origin !== allowedOrigin) {
+  if (origin && !allowedOrigin.includes(origin)) {
     return res.status(403).json({
       error: "Origin not allowed"
     });
   }
 
   res.setHeader(
-    "Access-Control-Allow-Origin",origin ||
-    allowedOrigins[0]
+    "Access-Control-Allow-Origin",
+    origin || allowedOrigin[0]
   );
   res.setHeader(
     "Access-Control-Allow-Methods",
