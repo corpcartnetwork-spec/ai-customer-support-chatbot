@@ -1,6 +1,8 @@
 export default async function handler(req, res) {
-  const allowedOrigin =
-    "https://ai-customer-support-chatbot-weld.vercel.app";
+  const allowedOrigin = [
+    "https://ai-customer-support-chatbot-weld.vercel.app",
+    "https://corpcart.wixstudio.com"
+    ];
 
   const origin = req.headers.origin;
 
@@ -11,8 +13,8 @@ export default async function handler(req, res) {
   }
 
   res.setHeader(
-    "Access-Control-Allow-Origin",
-    allowedOrigin
+    "Access-Control-Allow-Origin",origin ||
+    allowedOrigins[0]
   );
   res.setHeader(
     "Access-Control-Allow-Methods",
