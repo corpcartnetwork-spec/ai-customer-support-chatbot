@@ -40,7 +40,7 @@ export default async function handler(req, res) {
 
     const history= Array.isArray(req.body?.history)
     ? req.body.history.slice(-20)
-      :[{ role: "User", content:message.trim() }];
+      :[{ role: "user", content:message.trim() }];
 
     if (
       typeof message !== "string" ||
