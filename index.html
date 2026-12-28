@@ -221,7 +221,7 @@
             throw new Error(data.error || "API request failed");
         }
 
-        botMessage.innerHTML = DOMpurify.sanitize(marked.parse(data.reply || "No reply received."));
+        botMessage.textcontent = data.reply || "No reply received.";
       
       conversationHistory.push({
         role: "assistant",
