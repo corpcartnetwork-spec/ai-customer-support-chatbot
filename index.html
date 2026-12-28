@@ -174,6 +174,51 @@
 
   <script>
     const conversationHistory = [];
+    function renderMarkdown(text) {
+  const html = marked.parse(text);
+  const doc = new DOMParser().parseFromString(html, "text/html");
+
+  const allowed = [
+    "P", "BR", "STRONG", "EM", "H1", "H2", "H3",
+    "UL", "OL", "LI", "BLOCKQUOTE", "CODE", "PRE"
+  ];
+
+  function clean(node) {
+    if (node.nodeType === 3) {
+      return document.createTextNode(node.textContent);
+    }
+
+    if (node.nodeType !== 1) {
+      return document.createDocumentFragment();
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    for (const child of node.childNodes) {
+      fragment.appendChild(clean(child));
+    }
+
+    if (!allowed.includes(node.tagName)) {
+      return fragment;
+    }
+
+    const element = document.createElement(node.tagName.toLowerCase());
+
+    for (const child of fragment.childNodes) {
+      element.appendChild(child.cloneNode(true));
+    }
+
+    return element;
+  }
+
+  const result = document.createDocumentFragment();
+
+  for (const child of doc.body.childNodes) {
+    result.appendChild(clean(child));
+  }
+
+  return result;
+}
     
     async function sendMessage() {
     const input = document.getElementById("userInput");
@@ -221,7 +266,7 @@
             throw new Error(data.error || "API request failed");
         }
 
-        botMessage.textContent = data.reply || "No reply received.";
+        botMessage.replaceChildren(renderMarkdown(data.reply || "No reply received."));
       
       conversationHistory.push({
         role: "assistant",
