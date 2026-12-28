@@ -73,10 +73,15 @@ export default async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({
-      reply: data.output_text ||
-        "Sorry, I could not generate a response."
-    });
+    const reply = (data.output || [])
+    .flatMap(item => item.content || [])
+    .filter(item => item.type === "output_text")
+    .map(item => item.text)
+    .join("\n");
+
+return res.status(200).json({
+    reply: reply || "AI response was empty."
+});
 
   } catch (error) {
     console.error(error);
